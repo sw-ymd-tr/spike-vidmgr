@@ -1,65 +1,57 @@
-import Image from "next/image";
+import Link from 'next/link';
+import { getWorks } from '@/lib/data';
 
-export default function Home() {
+export default async function Home() {
+  const works = await getWorks();
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <div className="space-y-10">
+      <section className="border-b border-slate-800 pb-10">
+        <h1 className="text-4xl md:text-5xl font-black mb-4 tracking-tight">Media Registry</h1>
+        <p className="text-slate-400 text-lg max-w-2xl">
+          Unified database for Movies, TV Dramas, and Anime. Manage distribution, broadcasting schedules, and personnel.
+        </p>
+      </section>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {works.map((work) => (
+          <Link
+            key={work.id}
+            href={`/works/${work.id}`}
+            className="group relative flex flex-col p-6 rounded-2xl border border-slate-800 bg-slate-900/40 hover:bg-slate-800/60 hover:border-slate-700 transition-all duration-300"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+            <div className="flex justify-between items-start mb-6">
+              <span className={`text-[10px] font-black px-2 py-0.5 rounded-full border tracking-widest uppercase ${work.type === 'Movie' ? 'text-blue-400 border-blue-500/30 bg-blue-500/5' :
+                  work.type === 'Drama' ? 'text-rose-400 border-rose-500/30 bg-rose-500/5' :
+                    'text-emerald-400 border-emerald-500/30 bg-emerald-500/5'
+                }`}>
+                {work.type}
+              </span>
+              <span className="text-yellow-500 font-bold flex items-center gap-1 text-sm bg-yellow-500/10 px-2 py-0.5 rounded">
+                ★ {work.rating}
+              </span>
+            </div>
+
+            <h2 className="text-2xl font-bold mb-3 group-hover:text-cyan-400 transition-colors leading-tight">
+              {work.title}
+            </h2>
+
+            <p className="text-sm text-slate-400 line-clamp-2 mb-6 flex-grow">
+              {work.description}
+            </p>
+
+            <div className="flex items-center justify-between mt-auto pt-4 border-t border-slate-800/50">
+              <span className="text-xs font-medium text-slate-500">{work.provider}</span>
+              <span className="text-xs text-slate-600 italic">{work.releaseYear}</span>
+            </div>
+
+            {/* Hover Indicator */}
+            <div className="absolute bottom-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity transform translate-x-2 group-hover:translate-x-0">
+              <span className="text-cyan-400 text-xl">→</span>
+            </div>
+          </Link>
+        ))}
+      </div>
     </div>
   );
 }
