@@ -162,40 +162,39 @@ export function EditWorkForm({
 
         if (fieldsToUpdate.includes('title')) setTitle(pendingWikiData.title);
         if (fieldsToUpdate.includes('description')) setDescription(pendingWikiData.extract);
-        if (pendingWikiData.infobox) {
-            if (fieldsToUpdate.includes('releaseYear') && pendingWikiData.infobox.releaseYear)
-                setReleaseYear(pendingWikiData.infobox.releaseYear.toString());
+        const info = pendingWikiData.infobox;
+        if (info) {
+            if (fieldsToUpdate.includes('releaseYear') && info.releaseYear)
+                setReleaseYear(info.releaseYear.toString());
 
-            // Note: Mapping provider strings to IDs would require fuzzy matching.
-            // For now, we skip auto-mapping providers to avoid incorrect links.
-
-            if (fieldsToUpdate.includes('startDate') && pendingWikiData.infobox.startDate)
-                setStartDate(pendingWikiData.infobox.startDate);
-            if (fieldsToUpdate.includes('endDate') && pendingWikiData.infobox.endDate)
-                setEndDate(pendingWikiData.infobox.endDate);
-            if (fieldsToUpdate.includes('broadcastDay') && pendingWikiData.infobox.broadcastDay)
-                setBroadcastDay(pendingWikiData.infobox.broadcastDay);
-            if (fieldsToUpdate.includes('broadcastTime') && pendingWikiData.infobox.broadcastTime)
-                setBroadcastTime(pendingWikiData.infobox.broadcastTime);
+            if (fieldsToUpdate.includes('startDate') && info.startDate)
+                setStartDate(info.startDate);
+            if (fieldsToUpdate.includes('endDate') && info.endDate)
+                setEndDate(info.endDate);
+            if (fieldsToUpdate.includes('broadcastDay') && info.broadcastDay)
+                setBroadcastDay(info.broadcastDay);
+            if (fieldsToUpdate.includes('broadcastTime') && info.broadcastTime)
+                setBroadcastTime(info.broadcastTime);
 
             if (fieldsToUpdate.includes('mediumId')) {
-                const match = mediums.find(m => m.name.toLowerCase() === pendingWikiData.infobox.medium?.toLowerCase());
+                const match = mediums.find(m => m.name.toLowerCase() === info.medium?.toLowerCase());
                 if (match) setMediumId(match.id);
             }
             if (fieldsToUpdate.includes('styleId')) {
-                const match = styles.find(s => s.name.toLowerCase() === pendingWikiData.infobox.style?.toLowerCase());
+                const match = styles.find(s => s.name.toLowerCase() === info.style?.toLowerCase());
                 if (match) setStyleId(match.id);
             }
-            if (fieldsToUpdate.includes('providerId')) {
-                const match = providers.find(p => p.name.includes(pendingWikiData.infobox.provider) || pendingWikiData.infobox.provider.includes(p.name));
+            if (fieldsToUpdate.includes('providerId') && info.provider) {
+                const pName = info.provider;
+                const match = providers.find(p => p.name.includes(pName) || pName.includes(p.name));
                 if (match) {
                     setProviderId(match.id);
                     setNewProviderName('');
                     setNewProviderWikiUrl('');
                 } else {
                     setProviderId('');
-                    setNewProviderName(pendingWikiData.infobox.provider);
-                    setNewProviderWikiUrl(pendingWikiData.infobox.providerWikiUrl || '');
+                    setNewProviderName(pName);
+                    setNewProviderWikiUrl(info.providerWikiUrl || '');
                 }
             }
         }
@@ -380,8 +379,9 @@ export function EditWorkForm({
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="space-y-2 md:col-span-2">
-                        <label className="text-xs font-bold uppercase tracking-widest text-slate-500">Work Title</label>
+                        <label htmlFor="work-title" className="text-xs font-bold uppercase tracking-widest text-slate-500">Work Title</label>
                         <input
+                            id="work-title"
                             name="title"
                             value={title}
                             onChange={(e) => setTitle(e.target.value)}
@@ -391,8 +391,9 @@ export function EditWorkForm({
                     </div>
 
                     <div className="space-y-2 md:col-span-2">
-                        <label className="text-xs font-bold uppercase tracking-widest text-slate-500">Description</label>
+                        <label htmlFor="description" className="text-xs font-bold uppercase tracking-widest text-slate-500">Description</label>
                         <textarea
+                            id="description"
                             name="description"
                             value={description}
                             onChange={(e) => setDescription(e.target.value)}
@@ -402,8 +403,9 @@ export function EditWorkForm({
                     </div>
 
                     <div className="space-y-2">
-                        <label className="text-xs font-bold uppercase tracking-widest text-slate-500">Medium</label>
+                        <label htmlFor="mediumId" className="text-xs font-bold uppercase tracking-widest text-slate-500">Medium</label>
                         <select
+                            id="mediumId"
                             name="mediumId"
                             value={mediumId}
                             onChange={(e) => setMediumId(e.target.value)}
@@ -415,8 +417,9 @@ export function EditWorkForm({
                     </div>
 
                     <div className="space-y-2">
-                        <label className="text-xs font-bold uppercase tracking-widest text-slate-500">Style</label>
+                        <label htmlFor="styleId" className="text-xs font-bold uppercase tracking-widest text-slate-500">Style</label>
                         <select
+                            id="styleId"
                             name="styleId"
                             value={styleId}
                             onChange={(e) => setStyleId(e.target.value)}
@@ -428,8 +431,9 @@ export function EditWorkForm({
                     </div>
 
                     <div className="space-y-2">
-                        <label className="text-xs font-bold uppercase tracking-widest text-slate-500">Release Year</label>
+                        <label htmlFor="releaseYear" className="text-xs font-bold uppercase tracking-widest text-slate-500">Release Year</label>
                         <input
+                            id="releaseYear"
                             name="releaseYear"
                             type="number"
                             value={releaseYear}
@@ -439,8 +443,9 @@ export function EditWorkForm({
                     </div>
 
                     <div className="space-y-2">
-                        <label className="text-xs font-bold uppercase tracking-widest text-slate-500">Provider / Distributor</label>
+                        <label htmlFor="providerId" className="text-xs font-bold uppercase tracking-widest text-slate-500">Provider / Distributor</label>
                         <select
+                            id="providerId"
                             name="providerId"
                             value={providerId}
                             onChange={(e) => setProviderId(e.target.value)}
@@ -452,8 +457,9 @@ export function EditWorkForm({
                     </div>
 
                     <div className="space-y-2 md:col-span-2">
-                        <label className="text-xs font-bold uppercase tracking-widest text-slate-500">Wikipedia URL</label>
+                        <label htmlFor="wikipedia-url" className="text-xs font-bold uppercase tracking-widest text-slate-500">Wikipedia URL</label>
                         <input
+                            id="wikipedia-url"
                             name="wikipediaUrl"
                             type="url"
                             value={wikipediaUrl}

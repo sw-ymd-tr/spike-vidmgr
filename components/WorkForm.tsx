@@ -64,43 +64,47 @@ export function WorkForm({ masters }: { masters: any }) {
                 setTitleQuery(details.title);
                 setDescription(details.extract);
 
-                if (details.infobox) {
-                    if (details.infobox.releaseYear) setReleaseYear(details.infobox.releaseYear.toString());
+                const info = details.infobox;
+                if (info) {
+                    if (info.releaseYear) setReleaseYear(info.releaseYear.toString());
 
-                    if (details.infobox.provider) {
-                        const foundProvider = providers.find((p: any) => p.name.includes(details.infobox.provider) || details.infobox.provider.includes(p.name));
+                    if (info.provider) {
+                        const pName = info.provider;
+                        const foundProvider = providers.find((p: any) => p.name.includes(pName) || pName.includes(p.name));
                         if (foundProvider) {
                             setProviderId(foundProvider.id);
                             setNewProviderName('');
                             setNewProviderWikiUrl('');
                         } else {
                             setProviderId('');
-                            setNewProviderName(details.infobox.provider);
-                            setNewProviderWikiUrl(details.infobox.providerWikiUrl || '');
+                            setNewProviderName(pName);
+                            setNewProviderWikiUrl(info.providerWikiUrl || '');
                         }
                     }
 
-                    if (details.infobox.medium) {
-                        const foundMedium = mediums.find((m: any) => m.name.toLowerCase() === details.infobox.medium?.toLowerCase());
+                    if (info.medium) {
+                        const mName = info.medium.toLowerCase();
+                        const foundMedium = mediums.find((m: any) => m.name.toLowerCase() === mName);
                         if (foundMedium) setMediumId(foundMedium.id);
                     }
 
-                    if (details.infobox.style) {
-                        const foundStyle = styles.find((s: any) => s.name.toLowerCase() === details.infobox.style?.toLowerCase());
+                    if (info.style) {
+                        const sName = info.style.toLowerCase();
+                        const foundStyle = styles.find((s: any) => s.name.toLowerCase() === sName);
                         if (foundStyle) setStyleId(foundStyle.id);
                     }
 
-                    if (details.infobox.startDate) setStartDate(details.infobox.startDate);
-                    if (details.infobox.endDate) setEndDate(details.infobox.endDate);
-                    if (details.infobox.broadcastDay) setBroadcastDay(details.infobox.broadcastDay);
-                    if (details.infobox.broadcastTime) setBroadcastTime(details.infobox.broadcastTime);
+                    if (info.startDate) setStartDate(info.startDate);
+                    if (info.endDate) setEndDate(info.endDate);
+                    if (info.broadcastDay) setBroadcastDay(info.broadcastDay);
+                    if (info.broadcastTime) setBroadcastTime(info.broadcastTime);
 
-                    if (details.infobox.directors) {
-                        setExtractedDirectors(details.infobox.directors);
-                        setSelectedDirectors(new Set(details.infobox.directors));
+                    if (info.directors) {
+                        setExtractedDirectors(info.directors);
+                        setSelectedDirectors(new Set(info.directors));
                     }
-                    if (details.infobox.cast) {
-                        setExtractedCast(details.infobox.cast);
+                    if (info.cast) {
+                        setExtractedCast(info.cast);
                         setSelectedCast(new Set());
                     }
                 }
@@ -121,8 +125,10 @@ export function WorkForm({ masters }: { masters: any }) {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-2 md:col-span-2 relative" ref={searchRef}>
-                    <label className="text-xs font-bold uppercase tracking-widest text-slate-500 flex justify-between items-end">
-                        Work Title
+                    <div className="flex justify-between items-end">
+                        <label htmlFor="work-title" className="text-xs font-bold uppercase tracking-widest text-slate-500">
+                            Work Title
+                        </label>
                         <button
                             type="button"
                             onClick={handleSearch}
@@ -131,8 +137,9 @@ export function WorkForm({ masters }: { masters: any }) {
                         >
                             {isSearching ? 'Searching...' : 'Search Wikipedia'}
                         </button>
-                    </label>
+                    </div>
                     <input
+                        id="work-title"
                         name="title"
                         required
                         className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 focus:border-indigo-500 transition-all outline-none"
@@ -159,8 +166,9 @@ export function WorkForm({ masters }: { masters: any }) {
                 </div>
 
                 <div className="space-y-2 md:col-span-2">
-                    <label className="text-xs font-bold uppercase tracking-widest text-slate-500">Description</label>
+                    <label htmlFor="description" className="text-xs font-bold uppercase tracking-widest text-slate-500">Description</label>
                     <textarea
+                        id="description"
                         name="description"
                         rows={3}
                         className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 focus:border-indigo-500 transition-all outline-none"
@@ -199,8 +207,9 @@ export function WorkForm({ masters }: { masters: any }) {
                 </div>
 
                 <div className="space-y-2">
-                    <label className="text-xs font-bold uppercase tracking-widest text-slate-500">Release Year</label>
+                    <label htmlFor="releaseYear" className="text-xs font-bold uppercase tracking-widest text-slate-500">Release Year</label>
                     <input
+                        id="releaseYear"
                         name="releaseYear"
                         type="number"
                         value={releaseYear}

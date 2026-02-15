@@ -77,8 +77,9 @@ export function EditPersonForm({
                 <h2 className="text-xl font-bold text-slate-200 border-b border-slate-800 pb-4">Basic Information</h2>
 
                 <div className="space-y-2">
-                    <label className="text-xs font-bold uppercase tracking-widest text-slate-500">Name</label>
+                    <label htmlFor="person-name" className="text-xs font-bold uppercase tracking-widest text-slate-500">Name</label>
                     <input
+                        id="person-name"
                         name="name"
                         defaultValue={person.name}
                         required
@@ -87,8 +88,9 @@ export function EditPersonForm({
                 </div>
 
                 <div className="space-y-2">
-                    <label className="text-xs font-bold uppercase tracking-widest text-slate-500">Default Role</label>
+                    <label htmlFor="defaultRole" className="text-xs font-bold uppercase tracking-widest text-slate-500">Default Role</label>
                     <select
+                        id="defaultRole"
                         name="defaultRole"
                         value={defaultRole}
                         onChange={(e) => setDefaultRole(e.target.value)}
@@ -101,8 +103,9 @@ export function EditPersonForm({
                 </div>
 
                 <div className="space-y-2">
-                    <label className="text-xs font-bold uppercase tracking-widest text-slate-500">Bio</label>
+                    <label htmlFor="bio" className="text-xs font-bold uppercase tracking-widest text-slate-500">Bio</label>
                     <textarea
+                        id="bio"
                         name="bio"
                         defaultValue={person.bio || ''}
                         rows={4}

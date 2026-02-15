@@ -268,7 +268,7 @@ export function parsePersonWorks(wikitext: string): ExtractedPersonWork[] {
 
             // Extract role (役名役)
             const roleMatch = line.match(/'''([^'()]+)'''\s*役/);
-            const role = roleMatch ? roleMatch[1].trim() : undefined;
+            const role = roleMatch ? roleMatch[1].replace(/^主演・/, '').trim() : undefined;
 
             // De-duplicate: Keep the one with a year if available, or just skip if already exists
             if (!worksMap.has(linkKey) || (!worksMap.get(linkKey)?.year && year)) {
