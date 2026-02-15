@@ -1,0 +1,51 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Genre {
+  id    String      @id @default(cuid())
+  name  String      @unique
+  works VideoWork[]
+}
+
+model Person {
+  id    String @id @default(cuid())
+  name  String
+  bio   String
+  defaultRole  String // e.g., 'Director', 'Actor', 'Voice Actor'
+  
+  castings VideoWorkCast[]
+  directed VideoWork[]       @relation("Directorship")
+}
+
+model VideoWork {
+  id                String   @id @default(cuid())
+  title             String
+  description       String
+  releaseYear       Int
+  type              String   // 'Movie' | 'Drama' | 'Anime'
+  rating            Float
+  provider          String
+  startDate         String?
+  endDate           String?
+  broadcastDay      String?
+  broadcastTime     String?
+  
+  genres            Genre[]
+  directors         Person[] @relation("Directorship")
+  cast              VideoWorkCast[]
+}
+
+model VideoWorkCast {
+  id            String    @id @default(cuid())
+  work          VideoWork @relation(fields: [workId], references: [id], onDelete: Cascade)
+  workId        String
+  person        Person    @relation(fields: [personId], references: [id], onDelete: Cascade)
+  personId      String
+  characterName String
+  role          String    // 'Lead' | 'Supporting' | 'Guest'
+}
