@@ -4,12 +4,18 @@ export async function getWorks() {
     return await prisma.videoWork.findMany({
         include: {
             genres: true,
-            cast: {
+            medium: true,
+            style: true,
+            provider: true,
+            credits: {
                 include: {
-                    person: true
+                    person: true,
+                    position: true,
+                    subRole: true
                 }
             }
-        }
+        },
+        orderBy: { releaseYear: 'desc' }
     });
 }
 
@@ -18,10 +24,14 @@ export async function getWorkById(id: string) {
         where: { id },
         include: {
             genres: true,
-            directors: true,
-            cast: {
+            medium: true,
+            style: true,
+            provider: true,
+            credits: {
                 include: {
-                    person: true
+                    person: true,
+                    position: true,
+                    subRole: true
                 }
             }
         }
@@ -29,54 +39,59 @@ export async function getWorkById(id: string) {
 }
 
 export async function getPersons() {
-    return await prisma.person.findMany();
+    return await prisma.person.findMany({
+        orderBy: { name: 'asc' }
+    });
 }
 
 export async function getPersonById(id: string) {
     return await prisma.person.findUnique({
-        where: { id }
+        where: { id },
+        include: {
+            credits: {
+                include: {
+                    work: true,
+                    position: true,
+                    subRole: true
+                }
+            }
+        }
     });
 }
 
 export async function getWorksByPerson(personId: string) {
     return await prisma.videoWork.findMany({
         where: {
-            OR: [
-                { directors: { some: { id: personId } } },
-                { cast: { some: { personId: personId } } }
-            ]
+            credits: {
+                some: { personId: personId }
+            }
         },
         include: {
-            directors: true,
-            cast: true
-        }
+            medium: true,
+            style: true,
+            credits: {
+                include: {
+                    position: true,
+                    subRole: true
+                }
+            }
+        },
+        orderBy: { releaseYear: 'desc' }
     });
 }
 
 export async function getGenres() {
-    return await prisma.genre.findMany();
+    return await prisma.genre.findMany({ orderBy: { name: 'asc' } });
 }
 
-export async function getGenreById(id: string) {
-    return await prisma.genre.findUnique({
-        where: { id }
-    });
-}
-
-// Server Actions for CRUD
-export async function createWork(data: any) {
-    return await prisma.videoWork.create({
-        data: {
-            ...data,
-            genres: { connect: data.genreIds?.map((id: string) => ({ id })) },
-            directors: { connect: data.directorIds?.map((id: string) => ({ id })) },
-            cast: {
-                create: data.cast?.map((c: any) => ({
-                    personId: c.personId,
-                    characterName: c.characterName,
-                    role: c.role
-                }))
-            }
-        }
-    });
+export async function getMasters() {
+    const [mediums, styles, positions, subRoles, providers, genres] = await Promise.all([
+        prisma.medium.findMany({ orderBy: { name: 'asc' } }),
+        prisma.style.findMany({ orderBy: { name: 'asc' } }),
+        prisma.position.findMany({ orderBy: { name: 'asc' } }),
+        prisma.subRole.findMany({ orderBy: { name: 'asc' } }),
+        prisma.provider.findMany({ orderBy: { name: 'asc' } }),
+        prisma.genre.findMany({ orderBy: { name: 'asc' } }),
+    ]);
+    return { mediums, styles, positions, subRoles, providers, genres };
 }

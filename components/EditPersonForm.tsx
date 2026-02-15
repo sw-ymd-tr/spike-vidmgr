@@ -3,62 +3,75 @@
 import { updatePerson } from '@/lib/actions';
 import { useState, useEffect } from 'react';
 
+interface Master {
+    id: string;
+    name: string;
+}
+
 interface Work {
     id: string;
     title: string;
 }
 
-interface PersonWork {
+interface Credit {
     workId: string;
-    role: string;
-    characterName: string;
+    positionId: string;
+    subRoleId?: string;
+    characterName?: string;
 }
 
-export function EditPersonForm({ person, allWorks }: { person: any; allWorks: Work[] }) {
+export function EditPersonForm({
+    person,
+    allWorks,
+    positions,
+    subRoles
+}: {
+    person: any;
+    allWorks: Work[];
+    positions: Master[];
+    subRoles: Master[];
+}) {
     const [defaultRole, setDefaultRole] = useState(person.defaultRole || 'Actor');
 
-    // Initialize filmography from person's existing works
-    // Note: This logic assumes 'person.works' contains array of works with 'cast' array inside, 
-    // or we transform it before passing. The current getWorksByPerson returns works including casts.
-    // We need to filter the specific cast entry for this person.
-    const initialWorks = person.works?.map((w: any) => {
-        // Find cast entry for this person if exists
-        const castEntry = w.cast?.find((c: any) => c.personId === person.id);
-        const directorEntry = w.directors?.find((d: any) => d.id === person.id);
-
-        return {
-            workId: w.id,
-            role: castEntry ? castEntry.role : (directorEntry ? 'Director' : 'Actor'),
-            characterName: castEntry ? castEntry.characterName : ''
-        };
-    }) || [];
-
-    const [filmography, setFilmography] = useState<PersonWork[]>(initialWorks);
-    const [filmographyJson, setFilmographyJson] = useState('');
+    const [credits, setCredits] = useState<Credit[]>(
+        person.credits?.map((c: any) => ({
+            workId: c.workId,
+            positionId: c.positionId,
+            subRoleId: c.subRoleId || '',
+            characterName: c.characterName || ''
+        })) || []
+    );
+    const [creditsJson, setCreditsJson] = useState('');
 
     useEffect(() => {
-        setFilmographyJson(JSON.stringify(filmography));
-    }, [filmography]);
+        setCreditsJson(JSON.stringify(credits));
+    }, [credits]);
 
     const addWork = () => {
-        setFilmography([...filmography, { workId: allWorks[0]?.id || '', role: 'Supporting', characterName: '' }]);
+        const actorPos = positions.find(p => p.name === 'Actor');
+        setCredits([...credits, {
+            workId: allWorks[0]?.id || '',
+            positionId: actorPos?.id || positions[0]?.id || '',
+            subRoleId: '',
+            characterName: ''
+        }]);
     };
 
     const removeWork = (index: number) => {
-        const newWorks = [...filmography];
-        newWorks.splice(index, 1);
-        setFilmography(newWorks);
+        const newCredits = [...credits];
+        newCredits.splice(index, 1);
+        setCredits(newCredits);
     };
 
-    const updateWork = (index: number, field: keyof PersonWork, value: string) => {
-        const newWorks = [...filmography];
-        newWorks[index] = { ...newWorks[index], [field]: value };
-        setFilmography(newWorks);
+    const updateCredit = (index: number, field: keyof Credit, value: string) => {
+        const newCredits = [...credits];
+        newCredits[index] = { ...newCredits[index], [field]: value };
+        setCredits(newCredits);
     };
 
     return (
         <form action={updatePerson.bind(null, person.id)} className="space-y-8 max-w-4xl mx-auto pb-20">
-            <input type="hidden" name="filmographyJson" value={filmographyJson} />
+            <input type="hidden" name="creditsJson" value={creditsJson} />
 
             <section className="p-8 rounded-3xl bg-slate-900/50 border border-slate-800 shadow-2xl space-y-6">
                 <h2 className="text-xl font-bold text-slate-200 border-b border-slate-800 pb-4">Basic Information</h2>
@@ -81,11 +94,9 @@ export function EditPersonForm({ person, allWorks }: { person: any; allWorks: Wo
                         onChange={(e) => setDefaultRole(e.target.value)}
                         className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 focus:border-indigo-500 transition-all outline-none text-slate-200"
                     >
-                        <option value="Actor">Actor</option>
-                        <option value="Director">Director</option>
-                        <option value="Voice Actor">Voice Actor</option>
-                        <option value="Producer">Producer</option>
-                        <option value="Writer">Writer</option>
+                        {['Actor', 'Director', 'Voice Actor', 'Producer', 'Writer'].map(r => (
+                            <option key={r} value={r}>{r}</option>
+                        ))}
                     </select>
                 </div>
 
@@ -113,47 +124,60 @@ export function EditPersonForm({ person, allWorks }: { person: any; allWorks: Wo
                 </div>
 
                 <div className="space-y-3">
-                    {filmography.map((work, index) => (
-                        <div key={index} className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center p-3 bg-slate-950/50 rounded-xl border border-slate-800">
-                            <div className="sm:col-span-5">
+                    {credits.map((credit, index) => (
+                        <div key={index} className="grid grid-cols-1 md:grid-cols-12 gap-2 items-center p-4 bg-slate-950/50 rounded-2xl border border-slate-800 group hover:border-indigo-500/30 transition-all">
+                            <div className="md:col-span-4">
+                                <label className="text-[8px] uppercase font-black text-slate-600 block mb-1">Work</label>
                                 <select
-                                    value={work.workId}
-                                    onChange={(e) => updateWork(index, 'workId', e.target.value)}
-                                    className="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-sm focus:border-indigo-500 outline-none text-slate-300"
+                                    value={credit.workId}
+                                    onChange={(e) => updateCredit(index, 'workId', e.target.value)}
+                                    className="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-xs focus:border-indigo-500 outline-none text-slate-300"
                                 >
-                                    <option value="" disabled>Select Work</option>
+                                    <option value="" disabled>Select Work...</option>
                                     {allWorks.map(w => (
                                         <option key={w.id} value={w.id}>{w.title}</option>
                                     ))}
                                 </select>
                             </div>
-                            <div className="sm:col-span-3">
+                            <div className="md:col-span-2">
+                                <label className="text-[8px] uppercase font-black text-slate-600 block mb-1">Position</label>
                                 <select
-                                    value={work.role}
-                                    onChange={(e) => updateWork(index, 'role', e.target.value)}
-                                    className="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-sm focus:border-indigo-500 outline-none text-slate-300"
+                                    value={credit.positionId}
+                                    onChange={(e) => updateCredit(index, 'positionId', e.target.value)}
+                                    className="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-xs focus:border-indigo-500 outline-none text-slate-300"
                                 >
-                                    <option value="Lead">Lead</option>
-                                    <option value="Supporting">Supporting</option>
-                                    <option value="Guest">Guest</option>
-                                    <option value="Voice">Voice</option>
-                                    <option value="Director">Director</option>
+                                    {positions.map(p => (
+                                        <option key={p.id} value={p.id}>{p.name}</option>
+                                    ))}
                                 </select>
                             </div>
-                            <div className="sm:col-span-3">
+                            <div className="md:col-span-2">
+                                <label className="text-[8px] uppercase font-black text-slate-600 block mb-1">Sub Role</label>
+                                <select
+                                    value={credit.subRoleId}
+                                    onChange={(e) => updateCredit(index, 'subRoleId', e.target.value)}
+                                    className="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-xs focus:border-indigo-500 outline-none text-slate-300"
+                                >
+                                    <option value="">N/A</option>
+                                    {subRoles.map(s => (
+                                        <option key={s.id} value={s.id}>{s.name}</option>
+                                    ))}
+                                </select>
+                            </div>
+                            <div className="md:col-span-3">
+                                <label className="text-[8px] uppercase font-black text-slate-600 block mb-1">Character / Note</label>
                                 <input
-                                    placeholder="Character Name (if Actor)"
-                                    value={work.characterName || ''}
-                                    disabled={work.role === 'Director'}
-                                    onChange={(e) => updateWork(index, 'characterName', e.target.value)}
-                                    className="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-sm focus:border-indigo-500 outline-none text-slate-300 disabled:opacity-50"
+                                    placeholder="Character Name..."
+                                    value={credit.characterName}
+                                    onChange={(e) => updateCredit(index, 'characterName', e.target.value)}
+                                    className="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-xs focus:border-indigo-500 outline-none text-slate-300"
                                 />
                             </div>
-                            <div className="sm:col-span-1 text-center">
+                            <div className="md:col-span-1 text-center">
                                 <button
                                     type="button"
                                     onClick={() => removeWork(index)}
-                                    className="text-red-500 hover:text-red-400 font-bold p-1"
+                                    className="text-red-500 hover:text-red-400 font-bold p-2 hover:bg-red-500/10 rounded-full transition-all"
                                 >
                                     ✕
                                 </button>
@@ -161,7 +185,7 @@ export function EditPersonForm({ person, allWorks }: { person: any; allWorks: Wo
                         </div>
                     ))}
 
-                    {filmography.length === 0 && (
+                    {credits.length === 0 && (
                         <p className="text-center text-slate-500 text-sm py-4 italic">No works linked.</p>
                     )}
                 </div>

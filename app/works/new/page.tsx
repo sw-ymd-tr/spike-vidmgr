@@ -1,9 +1,9 @@
 import { WorkForm } from '@/components/WorkForm';
 import Link from 'next/link';
-import { getGenres } from '@/lib/data';
+import { getMasters } from '@/lib/data';
 
 export default async function NewWorkPage() {
-    const genres = await getGenres();
+    const masters = await getMasters();
 
     return (
         <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
@@ -13,7 +13,7 @@ export default async function NewWorkPage() {
                 </Link>
                 <h1 className="text-3xl font-black">Register New Work</h1>
             </div>
-            <WorkForm genres={genres} />
+            <WorkForm masters={masters} />
         </div>
     );
 }

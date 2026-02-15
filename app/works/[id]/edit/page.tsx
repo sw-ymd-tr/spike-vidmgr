@@ -1,12 +1,12 @@
 import { EditWorkForm } from '@/components/EditWorkForm';
-import { getWorkById, getGenres, getPersons } from '@/lib/data';
+import { getWorkById, getMasters, getPersons } from '@/lib/data';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 export default async function EditWorkPage({ params }: { params: Promise<{ id: string }> }) {
     const { id } = await params;
     const work = await getWorkById(id);
-    const genres = await getGenres();
+    const { mediums, styles, positions, subRoles, providers, genres } = await getMasters();
     const persons = await getPersons();
 
     if (!work) {
@@ -25,7 +25,16 @@ export default async function EditWorkPage({ params }: { params: Promise<{ id: s
                 </div>
             </div>
 
-            <EditWorkForm work={work} genres={genres} persons={persons} />
+            <EditWorkForm
+                work={work}
+                mediums={mediums}
+                styles={styles}
+                positions={positions}
+                subRoles={subRoles}
+                providers={providers}
+                genres={genres}
+                persons={persons}
+            />
         </div>
     );
 }

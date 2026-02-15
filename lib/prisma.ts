@@ -1,4 +1,5 @@
 import { PrismaClient } from '@prisma/client';
+// Schema updated: Added wikipediaUrl
 import { PrismaLibSql } from '@prisma/adapter-libsql';
 import { createClient } from '@libsql/client';
 

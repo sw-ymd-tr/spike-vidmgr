@@ -1,6 +1,7 @@
 import { getPersonById, getWorksByPerson } from '@/lib/data';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { PersonWikiWorkExtractor } from '@/components/PersonWikiWorkExtractor';
 
 export default async function PersonPage({ params }: { params: Promise<{ id: string }> }) {
     const { id } = await params;
@@ -36,6 +37,14 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
                     <span className="text-sm font-normal text-slate-500 ml-2">({relatedWorks.length} works)</span>
                 </h2>
 
+                <div className="mb-8">
+                    <PersonWikiWorkExtractor
+                        personId={id}
+                        personName={person.name}
+                        existingWorkUrls={relatedWorks.map((w: any) => w.wikipediaUrl).filter(Boolean)}
+                    />
+                </div>
+
                 <div className="grid gap-4">
                     {relatedWorks.map((work: any) => (
                         <Link
@@ -46,12 +55,20 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
                             <div className="space-y-1">
                                 <h3 className="font-bold text-lg text-slate-200 group-hover:text-cyan-400 transition-colors">{work.title}</h3>
                                 <div className="flex gap-2 items-center">
-                                    <span className="text-xs px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 uppercase font-black">{work.type}</span>
+                                    <span className="text-xs px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 uppercase font-black">{work.medium?.name || 'Unknown'}</span>
                                     <p className="text-sm text-slate-500">{work.releaseYear}</p>
                                 </div>
                             </div>
-                            <div className="flex items-center gap-4">
-                                {work.directors?.some((d: any) => d.id === person.id) ? 'Director' : 'Cast'}
+                            <div className="flex items-center gap-4 text-xs font-bold text-slate-400">
+                                <div className="flex flex-col items-end">
+                                    {work.credits.filter((c: any) => c.personId === person.id).map((c: any, i: number) => (
+                                        <div key={i} className="flex gap-2 items-center">
+                                            <span>{c.position?.name}</span>
+                                            {c.subRole && <span className="text-slate-600 font-medium">({c.subRole.name})</span>}
+                                            {c.characterName && <span className="text-indigo-400 italic">as {c.characterName}</span>}
+                                        </div>
+                                    ))}
+                                </div>
                                 <span className="text-slate-600">→</span>
                             </div>
                         </Link>

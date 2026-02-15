@@ -38,12 +38,19 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
               className="group relative flex flex-col p-6 rounded-2xl border border-slate-800 bg-slate-900/40 hover:bg-slate-800/60 hover:border-slate-700 transition-all duration-300"
             >
               <div className="flex justify-between items-start mb-6">
-                <span className={`text-[10px] font-black px-2 py-0.5 rounded-full border tracking-widest uppercase ${work.type === 'Movie' ? 'text-blue-400 border-blue-500/30 bg-blue-500/5' :
-                  work.type === 'Drama' ? 'text-rose-400 border-rose-500/30 bg-rose-500/5' :
-                    'text-emerald-400 border-emerald-500/30 bg-emerald-500/5'
-                  }`}>
-                  {work.type}
-                </span>
+                <div className="flex gap-2">
+                  <span className={`text-[10px] font-black px-2 py-0.5 rounded-full border tracking-widest uppercase ${work.medium?.name === 'Movie' ? 'text-blue-400 border-blue-500/30 bg-blue-500/5' :
+                    work.medium?.name === 'Drama' ? 'text-rose-400 border-rose-500/30 bg-rose-500/5' :
+                      'text-emerald-400 border-emerald-500/30 bg-emerald-500/5'
+                    }`}>
+                    {work.medium?.name || 'Unknown'}
+                  </span>
+                  {work.style && (
+                    <span className="text-[10px] font-black px-2 py-0.5 rounded-full border tracking-widest uppercase text-slate-400 border-slate-700 bg-slate-800/50">
+                      {work.style.name}
+                    </span>
+                  )}
+                </div>
                 <span className="text-yellow-500 font-bold flex items-center gap-1 text-sm bg-yellow-500/10 px-2 py-0.5 rounded">
                   ★ {work.rating}
                 </span>
@@ -58,7 +65,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
               </p>
 
               <div className="flex items-center justify-between mt-auto pt-4 border-t border-slate-800/50">
-                <span className="text-xs font-medium text-slate-500">{work.provider}</span>
+                <span className="text-xs font-medium text-slate-500">{work.provider?.name || 'No Provider'}</span>
                 <span className="text-xs text-slate-600 italic">{work.releaseYear}</span>
               </div>
             </Link>
@@ -70,7 +77,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
             <thead>
               <tr className="bg-slate-900 border-b border-slate-800">
                 <th className="px-6 py-4 text-xs font-black uppercase text-slate-500 tracking-widest">Title</th>
-                <th className="px-6 py-4 text-xs font-black uppercase text-slate-500 tracking-widest">Type</th>
+                <th className="px-6 py-4 text-xs font-black uppercase text-slate-500 tracking-widest">Medium</th>
                 <th className="px-6 py-4 text-xs font-black uppercase text-slate-500 tracking-widest">Year</th>
                 <th className="px-6 py-4 text-xs font-black uppercase text-slate-500 tracking-widest">Provider</th>
                 <th className="px-6 py-4 text-xs font-black uppercase text-slate-500 tracking-widest">Rating</th>
@@ -85,15 +92,15 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
                     </Link>
                   </td>
                   <td className="px-6 py-4">
-                    <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded border ${work.type === 'Movie' ? 'text-blue-400 border-blue-500/30' :
-                      work.type === 'Drama' ? 'text-rose-400 border-rose-500/30' :
+                    <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded border ${work.medium?.name === 'Movie' ? 'text-blue-400 border-blue-500/30' :
+                      work.medium?.name === 'Drama' ? 'text-rose-400 border-rose-500/30' :
                         'text-emerald-400 border-emerald-500/30'
                       }`}>
-                      {work.type}
+                      {work.medium?.name || 'N/A'}
                     </span>
                   </td>
                   <td className="px-6 py-4 text-sm text-slate-400">{work.releaseYear}</td>
-                  <td className="px-6 py-4 text-sm text-slate-400">{work.provider}</td>
+                  <td className="px-6 py-4 text-sm text-slate-400">{work.provider?.name || '-'}</td>
                   <td className="px-6 py-4 font-bold text-yellow-500">★ {work.rating}</td>
                 </tr>
               ))}

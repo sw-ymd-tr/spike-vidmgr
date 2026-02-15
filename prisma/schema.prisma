@@ -12,40 +12,78 @@ model Genre {
   works VideoWork[]
 }
 
+model Provider {
+  id           String      @id @default(cuid())
+  name         String      @unique
+  wikipediaUrl String?     @unique
+  works        VideoWork[]
+}
+
+model Medium {
+  id    String      @id @default(cuid())
+  name  String      @unique
+  works VideoWork[]
+}
+
+model Style {
+  id    String      @id @default(cuid())
+  name  String      @unique
+  works VideoWork[]
+}
+
+model Position {
+  id      String       @id @default(cuid())
+  name    String       @unique // e.g., 'Director', 'Actor', 'Original Creator'
+  credits WorkCredit[]
+}
+
+model SubRole {
+  id      String       @id @default(cuid())
+  name    String       @unique // e.g., 'Lead', 'Supporting', 'Guest'
+  credits WorkCredit[]
+}
+
 model Person {
-  id    String @id @default(cuid())
-  name  String
-  bio   String
-  defaultRole  String // e.g., 'Director', 'Actor', 'Voice Actor'
+  id          String       @id @default(cuid())
+  name        String
+  bio         String
+  defaultRole String // Still useful for initial UI categorization
   
-  castings VideoWorkCast[]
-  directed VideoWork[]       @relation("Directorship")
+  credits     WorkCredit[]
 }
 
 model VideoWork {
-  id                String   @id @default(cuid())
-  title             String
-  description       String
-  releaseYear       Int
-  type              String   // 'Movie' | 'Drama' | 'Anime'
-  rating            Float
-  provider          String
-  startDate         String?
-  endDate           String?
-  broadcastDay      String?
-  broadcastTime     String?
-  
-  genres            Genre[]
-  directors         Person[] @relation("Directorship")
-  cast              VideoWorkCast[]
+  id            String   @id @default(cuid())
+  title         String
+  description   String
+  releaseYear   Int
+  rating        Float
+  startDate     String?
+  endDate       String?
+  broadcastDay  String?
+  broadcastTime String?
+  wikipediaUrl  String?
+
+  medium        Medium?   @relation(fields: [mediumId], references: [id])
+  mediumId      String?
+  style         Style?    @relation(fields: [styleId], references: [id])
+  styleId       String?
+  provider      Provider? @relation(fields: [providerId], references: [id])
+  providerId    String?
+
+  genres        Genre[]
+  credits       WorkCredit[]
 }
 
-model VideoWorkCast {
+model WorkCredit {
   id            String    @id @default(cuid())
   work          VideoWork @relation(fields: [workId], references: [id], onDelete: Cascade)
   workId        String
   person        Person    @relation(fields: [personId], references: [id], onDelete: Cascade)
   personId      String
-  characterName String
-  role          String    // 'Lead' | 'Supporting' | 'Guest'
+  position      Position  @relation(fields: [positionId], references: [id])
+  positionId    String
+  subRole       SubRole?  @relation(fields: [subRoleId], references: [id])
+  subRoleId     String?
+  characterName String?
 }

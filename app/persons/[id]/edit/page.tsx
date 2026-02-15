@@ -1,5 +1,5 @@
 import { EditPersonForm } from '@/components/EditPersonForm';
-import { getPersonById, getWorksByPerson, getWorks } from '@/lib/data';
+import { getPersonById, getWorksByPerson, getWorks, getMasters } from '@/lib/data';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
@@ -10,6 +10,9 @@ export default async function EditPersonPage({ params }: { params: Promise<{ id:
     if (!person) {
         notFound();
     }
+
+    const { positions, subRoles } = await getMasters();
+    const allWorks = await getWorks();
 
     return (
         <div className="max-w-2xl mx-auto space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
@@ -22,7 +25,12 @@ export default async function EditPersonPage({ params }: { params: Promise<{ id:
                 </div>
             </div>
 
-            <EditPersonForm person={{ ...person, works: await getWorksByPerson(id) }} allWorks={await getWorks()} />
+            <EditPersonForm
+                person={person}
+                allWorks={allWorks}
+                positions={positions}
+                subRoles={subRoles}
+            />
         </div>
     );
 }
